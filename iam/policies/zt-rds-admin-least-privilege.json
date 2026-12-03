@@ -1,0 +1,79 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadRdsAndContextInLabRegion",
+      "Effect": "Allow",
+      "Action": [
+        "rds:Describe*",
+        "rds:ListTagsForResource",
+        "ec2:DescribeVpcs",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeAvailabilityZones",
+        "kms:ListAliases",
+        "kms:DescribeKey",
+        "cloudwatch:GetMetricData",
+        "cloudwatch:GetMetricStatistics",
+        "cloudwatch:ListMetrics",
+        "cloudwatch:DescribeAlarms",
+        "logs:DescribeLogGroups"
+      ],
+      "Resource": "*",
+      "Condition": { "StringEquals": { "aws:RequestedRegion": "ca-central-1" } }
+    },
+    {
+      "Sid": "OperateOnlyZtDatabasesInLabRegion",
+      "Effect": "Allow",
+      "Action": [
+        "rds:StartDBInstance",
+        "rds:StopDBInstance",
+        "rds:RebootDBInstance",
+        "rds:ModifyDBInstance",
+        "rds:CreateDBSnapshot",
+        "rds:DeleteDBSnapshot",
+        "rds:RestoreDBInstanceToPointInTime",
+        "rds:RestoreDBInstanceFromDBSnapshot",
+        "rds:AddTagsToResource",
+        "rds:RemoveTagsFromResource"
+      ],
+      "Resource": [
+        "arn:aws:rds:ca-central-1:ACCOUNT_ID:db:zt-*",
+        "arn:aws:rds:ca-central-1:ACCOUNT_ID:snapshot:zt-*",
+        "arn:aws:rds:ca-central-1:ACCOUNT_ID:subgrp:zt-*",
+        "arn:aws:rds:ca-central-1:ACCOUNT_ID:pg:zt-*",
+        "arn:aws:rds:ca-central-1:ACCOUNT_ID:og:default:postgres-16"
+      ],
+      "Condition": { "StringEquals": { "aws:RequestedRegion": "ca-central-1" } }
+    },
+    {
+      "Sid": "DenyPublicSnapshotSharing",
+      "Effect": "Deny",
+      "Action": [
+        "rds:ModifyDBSnapshotAttribute",
+        "rds:ModifyDBClusterSnapshotAttribute"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyDatabaseDeletion",
+      "Effect": "Deny",
+      "Action": [
+        "rds:DeleteDBInstance",
+        "rds:DeleteDBCluster"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyTamperingWithAuditTrail",
+      "Effect": "Deny",
+      "Action": [
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:UpdateTrail",
+        "cloudtrail:PutEventSelectors"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
